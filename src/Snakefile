@@ -1,0 +1,65 @@
+import json
+from pathlib import Path
+from config import *
+
+out_dir = Path(OUT_DIR)
+MODES = ('default', 'unet')
+BATCH_SIZES = (32, 64, 128)
+BASELINES = ('logreg', 'rf')
+
+expected_metrics = (
+    expand(str(out_dir / "cnn_{mode}_{batch_size}_metrics.json"), mode=MODES, batch_size=BATCH_SIZES)
+    + [str(out_dir / "baselines_metrics.json")]
+)
+expected_models = (
+    expand(str(out_dir / "cnn_{mode}_{batch_size}.keras"), mode=MODES, batch_size=BATCH_SIZES)
+    + expand(str(out_dir / "{baseline}.joblib"), baseline=BASELINES)
+)
+expected_plots = (
+    expand("illustrations/vis_cnn_{mode}_{batch_size}.png", mode=MODES, batch_size=BATCH_SIZES)
+    + expand("illustrations/vis_{baseline}.png", baseline=BASELINES)
+)
+
+rule all:
+    input:
+        "result.json",
+        expected_plots
+
+
+rule illustrate_cnn:
+    input:
+        model = str(out_dir / "cnn_{mode}_{batch_size}.keras")
+    output:
+        "illustrations/vis_cnn_{mode}_{batch_size}.png"
+    shell:
+        "python visualize.py {input.model}"
+
+rule illustrate_baseline:
+    input:
+        model = str(out_dir / "{baseline}.joblib")
+    output:
+        "illustrations/vis_{baseline}.png"
+    shell:
+        "python visualize.py {input.model}"
+
+rule make_report:
+    input:
+        expected_metrics
+    output:
+        "result.json"
+    shell:
+        "python make_report.py {input:q}"
+
+rule train_cnn:
+    output:
+        metrics = str(out_dir / "cnn_{mode}_{batch_size}_metrics.json"),
+        model = str(out_dir / "cnn_{mode}_{batch_size}.keras")
+    shell:
+        "python cnn_evaluate.py --batch-size {wildcards.batch_size} --mode {wildcards.mode} --out-dir {out_dir}"
+
+rule train_baselines:
+    output:
+        metrics = str(out_dir / "baselines_metrics.json"),
+        models = expand(str(out_dir / "{baseline}.joblib"), baseline=BASELINES)
+    shell:
+        "python baselines.py --out-dir {out_dir}"

@@ -1,0 +1,11 @@
+# Ignore everything in this directory
+*
+# Except this file
+!.gitignore
+# And except this
+!/illustrations/
+!README.md
+!result.json
+!requirements.txt
+!Snakefile
+!*.py
