@@ -4,3 +4,4 @@
 !.gitignore
 # And except this
 !/src/
+!README.md
