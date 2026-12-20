@@ -5,3 +5,4 @@
 # And except this
 !/src/
 !README.md
+!requirements.txt

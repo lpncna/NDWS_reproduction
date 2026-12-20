@@ -5,6 +5,5 @@
 # And except this
 !/illustrations/
 !result.json
-!requirements.txt
 !Snakefile
 !*.py
